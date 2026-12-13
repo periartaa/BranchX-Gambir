@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BranchX KC Gambir — Livin' Merchant Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("branchx_theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi aplikasi">
+      <div class="sidebar-brand">
+        <div class="geo-logo" aria-hidden="true">
+          <span class="geo-sq"></span>
+          <span class="geo-tri"></span>
+        </div>
+        <div>
+          <div class="brand-title">BranchX Monitor</div>
+          <div class="brand-sub">KC Gambir &middot; Jakarta Pusat</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU UTAMA</div>
+        <nav class="side-nav">
+          <button type="button" class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" rx="1" />
+              <rect x="11" y="3" width="6" height="6" rx="1" />
+              <rect x="3" y="11" width="6" height="6" rx="1" />
+              <rect x="11" y="11" width="6" height="6" rx="1" />
+            </svg>
+            <span>Ringkasan Eksekutif</span>
+          </button>
+          <button type="button" class="nav-item" data-view="merchants">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M3 7h14l-1.2 9.5a1 1 0 0 1-1 .5H5.2a1 1 0 0 1-1-.5L3 7Z" />
+              <path d="M3 7l1.5-3.5h11L17 7" />
+              <path d="M8 11h4" />
+            </svg>
+            <span>Monitoring Merchant</span>
+            <span class="nav-pill" id="merchantCountPill">12</span>
+          </button>
+          <button type="button" class="nav-item" data-view="followup">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="13" rx="1.5" />
+              <path d="M7 2.5v3M13 2.5v3M3 8.5h14" />
+              <path d="M7 12.5l2 2 4-4" />
+            </svg>
+            <span>Alur &amp; Follow-up</span>
+          </button>
+          <button type="button" class="nav-item" data-view="simulator">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M4 15V9M8.5 15V5M13 15v-4M17 15V7" />
+            </svg>
+            <span>Kalkulator &amp; Proyeksi</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="branch-meta-card">
+          <div class="meta-row">
+            <span>Program</span>
+            <strong>Gambir Merchant</strong>
+          </div>
+          <div class="meta-row">
+            <span>Radius</span>
+            <strong class="mono">&plusmn;500m</strong>
+          </div>
+          <div class="meta-row">
+            <span>Populasi</span>
+            <strong class="mono">150 Pedagang</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="menuToggleBtn" aria-label="Buka menu">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M3 5h14M3 10h14M3 15h14" />
+            </svg>
+          </button>
+          <div>
+            <div class="breadcrumb">KC Gambir / Gambir Merchant Mandiri</div>
+            <h1 class="page-title" id="pageTitle">Ringkasan Pemantauan Livin' Merchant</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="sim-badge" title="Angka laporan awal merupakan asumsi simulasi sebelum sensus lapangan">
+            <span class="dot-amber"></span>
+            Data Simulasi (90 Hari)
+          </span>
+          <button
+            type="button"
+            class="btn btn-outline theme-toggle"
+            id="themeToggleBtn"
+            aria-label="Ganti ke mode gelap"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M16.5 12.2A6.5 6.5 0 0 1 7.8 3.5a6.5 6.5 0 1 0 8.7 8.7Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" />
+            </svg>
+            <span id="themeToggleLabel">Dark</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="openAddModalBtn">
+            + Sensus / Akuisisi
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <!-- Scenario Bar -->
+          <div class="toolbar-card">
+            <div class="toolbar-info">
+              <strong>Skenario Target 90 Hari:</strong>
+              <span>Pilih proyeksi dampak akuisisi pedagang kuliner sekitar KC Gambir.</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Pilih skenario proyeksi">
+              <button type="button" class="seg-btn" data-scenario="konservatif">Konservatif</button>
+              <button type="button" class="seg-btn active" data-scenario="moderat">Moderat</button>
+              <button type="button" class="seg-btn" data-scenario="optimis">Optimis</button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Merchant Terdaftar</span>
+                <span class="badge badge-blue" id="kpiRegTarget">Target 90H</span>
+              </div>
+              <div class="kpi-value mono" id="kpiRegistered">40</div>
+              <div class="kpi-sub">
+                Baseline saat ini: <strong class="mono">35</strong> (23% dari 150)
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill bg-blue" id="progRegistered" style="width: 73%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Merchant Aktif (&ge;5 trx/mgg)</span>
+                <span class="badge badge-green" id="kpiActiveRate">70% konversi</span>
+              </div>
+              <div class="kpi-value mono" id="kpiActive">28</div>
+              <div class="kpi-sub">
+                Follow-up wajib H+3 &amp; H+7 pasca-daftar
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill bg-green" id="progActive" style="width: 70%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Volume QRIS (Bulan ke-3)</span>
+                <span class="badge badge-violet">Livin' Merchant</span>
+              </div>
+              <div class="kpi-value mono" id="kpiVolume">Rp546 jt</div>
+              <div class="kpi-sub">
+                Asumsi <span class="mono">30 trx/hr &times; Rp25rb &times; 26 hr</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill bg-violet" id="progVolume" style="width: 72%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Dana Mengendap (CASA)</span>
+                <span class="badge badge-neutral" id="kpiKurText">4 Debitur KUR</span>
+              </div>
+              <div class="kpi-value mono" id="kpiCasa">Rp84 jt</div>
+              <div class="kpi-sub">
+                Rata-rata saldo <span class="mono">Rp3 jt</span>/merchant &middot; KUR <span class="mono" id="kpiKurVal">Rp200 jt</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill bg-dark" id="progCasa" style="width: 72%"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Grid: Funnel + Monthly Chart -->
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Funnel Akuisisi: Map &rarr; Acquire &rarr; Activate &rarr; Cross-sell</h2>
+                  <p>Target konversi dari 115 pedagang non-Mandiri di sekitar cabang</p>
+                </div>
+                <span class="mono-chip">PDCA</span>
+              </div>
+              <div class="funnel-list" id="funnelContainer"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Proyeksi Bertahap (Skenario Moderat)</h2>
+                  <p>Akumulasi pendaftar, merchant aktif, dan volume QRIS per bulan</p>
+                </div>
+                <span class="mono-chip">Total &plusmn;Rp1,19M</span>
+              </div>
+              <div class="bar-chart" id="monthlyChart"></div>
+              <div class="cross-sell-strip">
+                <div class="cs-item">
+                  <span class="cs-label">Pengguna Baru Livin'</span>
+                  <strong class="mono" id="csLivin">24</strong>
+                </div>
+                <div class="cs-item">
+                  <span class="cs-label">Gabung Livin' Food</span>
+                  <strong class="mono" id="csFood">10</strong>
+                </div>
+                <div class="cs-item">
+                  <span class="cs-label">Potensi KUR</span>
+                  <strong class="mono" id="csKur">Rp200 jt</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Gap Analysis & Current Breakdown -->
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Gap Analysis Cabang (Target 90 Hari)</h2>
+                  <p>Perbandingan kondisi awal terhadap sasaran akuisisi</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Indikator</th>
+                      <th>Saat Ini</th>
+                      <th>Target 90H</th>
+                      <th>Gap</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Pedagang QRIS Mandiri</td>
+                      <td class="mono">35 (23%)</td>
+                      <td class="mono">75 (50%)</td>
+                      <td><span class="delta positive">+40</span></td>
+                    </tr>
+                    <tr>
+                      <td>Belum memakai QRIS</td>
+                      <td class="mono">30</td>
+                      <td class="mono">15</td>
+                      <td><span class="delta positive">-15</span></td>
+                    </tr>
+                    <tr>
+                      <td>Pedagang terpetakan</td>
+                      <td class="mono">0</td>
+                      <td class="mono">150</td>
+                      <td><span class="delta positive">+150</span></td>
+                    </tr>
+                    <tr>
+                      <td>Non-Mandiri dikunjungi</td>
+                      <td>Tidak terjadwal</td>
+                      <td class="mono">100</td>
+                      <td><span class="delta positive">+100</span></td>
+                    </tr>
+                    <tr>
+                      <td>Follow-up pasca-daftar</td>
+                      <td>Tidak ada</td>
+                      <td class="mono">H+3 &amp; H+7</td>
+                      <td><span class="badge badge-blue">Proses Baru</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Komposisi Populasi Awal (150 Pedagang)</h2>
+                  <p>Segmentasi kuliner radius &plusmn;500m KC Gambir</p>
+                </div>
+              </div>
+              <div class="pop-breakdown">
+                <div class="stacked-bar" aria-label="Distribusi QRIS pedagang">
+                  <div class="seg seg-blue" style="width: 23%" title="QRIS Mandiri: 35 (23%)"></div>
+                  <div class="seg seg-amber" style="width: 57%" title="QRIS Penyedia Lain: 85 (57%)"></div>
+                  <div class="seg seg-red" style="width: 20%" title="Belum QRIS: 30 (20%)"></div>
+                </div>
+                <div class="legend-list">
+                  <div class="legend-row">
+                    <span class="swatch bg-blue"></span>
+                    <span class="legend-name">Sudah memakai QRIS Mandiri</span>
+                    <strong class="mono">35 (23%)</strong>
+                  </div>
+                  <div class="legend-row">
+                    <span class="swatch bg-amber"></span>
+                    <span class="legend-name">Memakai QRIS penyedia lain</span>
+                    <strong class="mono">85 (57%)</strong>
+                  </div>
+                  <div class="legend-row">
+                    <span class="swatch bg-red"></span>
+                    <span class="legend-name">Belum memakai QRIS</span>
+                    <strong class="mono">30 (20%)</strong>
+                  </div>
+                </div>
+                <div class="info-callout">
+                  <strong>Fokus Utama:</strong> 115 pedagang belum memakai QRIS Mandiri menjadi target kunjungan terstruktur (Prioritas A, B, C) dengan penawaran MDR 0% &le;Rp500rb/trx dan ekosistem Livin'.
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: MERCHANTS MONITORING -->
+        <section class="view" id="view-merchants">
+          <div class="panel">
+            <div class="panel-header wrap-header">
+              <div>
+                <h2>Daftar Pantauan Livin' Merchant &amp; Prospek Kuliner</h2>
+                <p>Klik baris merchant untuk memeriksa detail perjalanan H0–H+30, memperbarui status aktivasi, atau mencatat transaksi uji.</p>
+              </div>
+              <div class="filter-controls">
+                <input
+                  type="search"
+                  id="merchantSearch"
+                  class="input-control"
+                  placeholder="Cari nama warung, kategori, atau PIC..."
+                />
+                <select id="priorityFilter" class="input-control" aria-label="Filter prioritas">
+                  <option value="all">Semua Prioritas</option>
+                  <option value="A">Prioritas A (Ramai)</option>
+                  <option value="B">Prioritas B (Sedang)</option>
+                  <option value="C">Prioritas C (Sepi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="status-pills" id="statusPills">
+              <button type="button" class="pill active" data-status="all">Semua</button>
+              <button type="button" class="pill" data-status="Aktif">Aktif</button>
+              <button type="button" class="pill" data-status="Perlu Follow-up">Perlu Follow-up (H+3/H+7)</button>
+              <button type="button" class="pill" data-status="QRIS Lain">QRIS Lain</button>
+              <button type="button" class="pill" data-status="Belum QRIS">Belum QRIS</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table clickable-rows">
+                <thead>
+                  <tr>
+                    <th>Nama Merchant</th>
+                    <th>Jenis &amp; Lokasi</th>
+                    <th>Prioritas</th>
+                    <th>Status Livin' Merchant</th>
+                    <th>Trx / Minggu</th>
+                    <th>Ekosistem (Cross-sell)</th>
+                    <th>PIC</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="merchantTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: FOLLOW-UP & TIMELINE -->
+        <section class="view" id="view-followup">
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Alur Perjalanan Satu Pedagang</h2>
+                  <p>Standar pendampingan dari kunjungan pertama hingga penawaran KUR</p>
+                </div>
+              </div>
+              <div class="timeline-list">
+                <div class="timeline-step">
+                  <span class="step-tag mono">H0</span>
+                  <div>
+                    <h3>Kunjungan, Pembukaan Rekening &amp; Aktivasi QR</h3>
+                    <p>Tanya kebutuhan, bantu daftar Livin' Merchant di tempat, pasang stiker QR, dan lakukan uji bayar 1 transaksi.</p>
+                  </div>
+                </div>
+                <div class="timeline-step">
+                  <span class="step-tag mono tag-amber">H+3 &amp; H+7</span>
+                  <div>
+                    <h3>Cek Transaksi &amp; Pencairan Dana</h3>
+                    <p>Pastikan notifikasi masuk, pencairan beberapa kali sehari berjalan lancar, dan selesaikan kendala teknis.</p>
+                  </div>
+                </div>
+                <div class="timeline-step">
+                  <span class="step-tag mono tag-violet">H+14</span>
+                  <div>
+                    <h3>Aktivasi Livin' by Mandiri &amp; Livin' Food</h3>
+                    <p>Edukasi pantau uang usaha di Livin' dan tambah kanal pemesanan makanan melalui Livin' Food.</p>
+                  </div>
+                </div>
+                <div class="timeline-step">
+                  <span class="step-tag mono tag-green">H+30+</span>
+                  <div>
+                    <h3>Tinjau Riwayat Omzet &amp; Penawaran KUR</h3>
+                    <p>Evaluasi riwayat transaksi untuk penawaran KUR Super Mikro / Mikro bila layak secara analisis kredit.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Timeline Pilot &amp; Rollout 90 Hari</h2>
+                  <p>Alokasi tenaga pilot: 2 orang &times; 2 jam/hari &times; 10 hari (40 jam kerja)</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Kegiatan</th>
+                      <th>PIC</th>
+                      <th>Check Point</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono">Hari 1–2</td>
+                      <td>Sensus &amp; wawancara</td>
+                      <td>ODP</td>
+                      <td>150 terdata, 30 wawancara</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">Hari 3–8</td>
+                      <td>Pilot akuisisi</td>
+                      <td>ODP, CS, Sales</td>
+                      <td>40 dikunjungi, 12 daftar</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">Hari 9–10</td>
+                      <td>Aktivasi &amp; serah terima</td>
+                      <td>ODP, BM</td>
+                      <td>8 merchant aktif</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">Bulan 1</td>
+                      <td>Rollout prioritas A</td>
+                      <td>Tim cabang</td>
+                      <td>18 terdaftar</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">Bulan 2</td>
+                      <td>Rollout prioritas B &amp; Livin' Food</td>
+                      <td>Tim cabang</td>
+                      <td>30 terdaftar</td>
+                    </tr>
+                    <tr>
+                      <td class="mono">Bulan 3</td>
+                      <td>Cross-sell &amp; analisis KUR</td>
+                      <td>Sales, Tim kredit</td>
+                      <td>40 terdaftar, 28 aktif</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Mitigasi Risiko Lapangan &amp; Skrip Penawaran</h2>
+                <p>Panduan praktis frontliner KC Gambir saat mengunjungi pedagang kuliner</p>
+              </div>
+            </div>
+            <div class="two-col-grid inner-grid">
+              <div class="script-box">
+                <span class="badge badge-blue">SKRIP PENAWARAN SINGKAT</span>
+                <blockquote>
+                  &ldquo;Bu, pembayaran QR-nya bisa masuk ke Mandiri, dan untuk usaha mikro tidak ada potongan sampai Rp500 ribu per transaksi. Dananya bisa dicairkan beberapa kali sehari. Boleh saya bantu coba satu transaksi?&rdquo;
+                </blockquote>
+                <div class="resource-pills">
+                  <span>Materi QR: Rp1,5 jt</span>
+                  <span>Insentif Aktivasi: Rp2 jt</span>
+                </div>
+              </div>
+              <div class="risk-list">
+                <div class="risk-row">
+                  <strong>Jam Sibuk Makan:</strong>
+                  <span>Kunjungi pukul <span class="mono">09.00–10.30</span> atau <span class="mono">14.00–16.00</span>.</span>
+                </div>
+                <div class="risk-row">
+                  <strong>Menolak Pindah QRIS:</strong>
+                  <span>Tawarkan sebagai QRIS tambahan terlebih dahulu, lalu buktikan manfaat pencairan.</span>
+                </div>
+                <div class="risk-row">
+                  <strong>Merchant Pasif / Penipuan QR:</strong>
+                  <span>Follow-up H+3 &amp; H+7, edukasi cek notifikasi dan keaslian stiker QR.</span>
+                </div>
+                <div class="risk-row">
+                  <strong>Keamanan Data &amp; KUR:</strong>
+                  <span>Minta persetujuan data nasabah; penyaluran KUR wajib melalui analisis kelayakan.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: SIMULATOR -->
+        <section class="view" id="view-simulator">
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Simulasi Volume QRIS &amp; Dampak Cabang</h2>
+                  <p>Berdasarkan formula laporan (asumsi awal: 30 trx/hari &times; Rp25.000 &times; 26 hari)</p>
+                </div>
+              </div>
+              <div class="sim-controls">
+                <label class="field-group">
+                  <span>Jumlah Merchant Aktif: <strong class="mono" id="simMerchantsVal">28</strong></span>
+                  <input type="range" id="simMerchants" min="5" max="75" value="28" />
+                </label>
+                <label class="field-group">
+                  <span>Rata-rata Transaksi / Hari: <strong class="mono" id="simTrxVal">30</strong></span>
+                  <input type="range" id="simTrx" min="5" max="60" value="30" />
+                </label>
+                <label class="field-group">
+                  <span>Nominal Rata-rata (Rp): <strong class="mono" id="simTicketVal">Rp25.000</strong></span>
+                  <input type="range" id="simTicket" min="10000" max="100000" step="5000" value="25000" />
+                </label>
+                <label class="field-group">
+                  <span>Hari Operasional / Bulan: <strong class="mono" id="simDaysVal">26</strong></span>
+                  <input type="range" id="simDays" min="15" max="30" value="26" />
+                </label>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Hasil Proyeksi Real-Time</h2>
+                  <p>Perbandingan terhadap contoh simulasi Warung Nasi &ldquo;Bu Sari&rdquo;</p>
+                </div>
+              </div>
+              <div class="sim-results">
+                <div class="sim-stat">
+                  <span>Omzet QRIS / Merchant / Bulan</span>
+                  <strong class="mono" id="resPerMerchant">Rp19,5 jt</strong>
+                </div>
+                <div class="sim-stat">
+                  <span>Total Volume QRIS Cabang / Bulan</span>
+                  <strong class="mono text-blue" id="resTotalVolume">Rp546,0 jt</strong>
+                </div>
+                <div class="sim-stat">
+                  <span>Estimasi CASA Mengendap (@ Rp3 jt)</span>
+                  <strong class="mono text-green" id="resCasa">Rp84,0 jt</strong>
+                </div>
+                <div class="sim-stat">
+                  <span>Biaya MDR Usaha Mikro (&le;Rp500rb/trx)</span>
+                  <strong class="mono">Rp0 (0%)</strong>
+                </div>
+              </div>
+              <div class="info-callout">
+                <strong>Simulasi KUR (Contoh Bu Sari):</strong> Plafon <strong>Rp50 juta</strong>, bunga <strong>6% efektif/tahun</strong>, tenor <strong>36 bulan</strong> menghasilkan angsuran sekitar <strong class="mono">Rp1,52 juta/bulan</strong>. Kelayakan tetap dinilai dari laba, lama usaha, riwayat kredit, dan dokumen.
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail / Update Merchant Modal -->
+  <div class="modal-backdrop" id="merchantModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Detail Merchant</h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="merchantForm" class="modal-body">
+        <input type="hidden" id="editMerchantId" />
+        <div class="form-grid">
+          <label class="field-group">
+            <span>Nama Usaha / Pedagang</span>
+            <input type="text" id="mName" class="input-control" required placeholder="Contoh: Warung Nasi Bu Sari" />
+          </label>
+          <label class="field-group">
+            <span>Kategori</span>
+            <select id="mCategory" class="input-control">
+              <option value="Warung">Warung</option>
+              <option value="Gerobak">Gerobak</option>
+              <option value="Kios">Kios</option>
+              <option value="Kantin">Kantin</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>Lokasi Sekitar KC Gambir</span>
+            <input type="text" id="mLocation" class="input-control" required placeholder="Contoh: Jl. Medan Merdeka Timur (±150m)" />
+          </label>
+          <label class="field-group">
+            <span>Prioritas</span>
+            <select id="mPriority" class="input-control">
+              <option value="A">A — Ramai, target minggu 1</option>
+              <option value="B">B — Transaksi sedang</option>
+              <option value="C">C — Sepi / tindak lanjut nanti</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>Status Livin' Merchant</span>
+            <select id="mStatus" class="input-control">
+              <option value="Aktif">Aktif (≥5 trx/minggu)</option>
+              <option value="Perlu Follow-up">Perlu Follow-up (H+3 / H+7)</option>
+              <option value="QRIS Lain">QRIS Penyedia Lain</option>
+              <option value="Belum QRIS">Belum Memakai QRIS</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>Transaksi QRIS / Minggu</span>
+            <input type="number" id="mTrx" class="input-control mono" min="0" value="0" />
+          </label>
+          <label class="field-group">
+            <span>Tahap Pendampingan</span>
+            <select id="mStage" class="input-control">
+              <option value="Sensus">Sensus / Belum Kunjungan</option>
+              <option value="H0">H0 — Daftar &amp; Uji Transaksi</option>
+              <option value="H+3">H+3 — Cek Pencairan</option>
+              <option value="H+7">H+7 — Evaluasi Aktif</option>
+              <option value="H+14">H+14 — Cross-sell Livin' Food</option>
+              <option value="H+30">H+30+ — Tinjau Kelayakan KUR</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>PIC Pendamping</span>
+            <input type="text" id="mPic" class="input-control" value="ODP Gambir" />
+          </label>
+        </div>
+
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="mLivin" /> Livin' by Mandiri</label>
+          <label><input type="checkbox" id="mFood" /> Livin' Food</label>
+          <label><input type="checkbox" id="mKur" /> Prospek KUR</label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
